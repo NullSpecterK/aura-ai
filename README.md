@@ -1,7 +1,6 @@
 # AURA IA — Assistente Conversacional
 
-**Autor:** Kaiky Yoshio Ono Marins  
-**Categoria:** Python · Streamlit · IA generativa · Persistência  
+**Categoria:** Python · Streamlit · IA generativa · Persistência
 **Status:** Protótipo em evolução
 
 ## Visão geral
@@ -32,5 +31,3 @@ Aplicação de chat construída com Streamlit. O projeto reúne uma interface co
 4. Execute `streamlit run app2.py`.
 
 O banco `aura.db` está presente no repositório como arquivo de dados local. Não armazene credenciais nesse banco nem publique arquivos de ambiente.
-
-© 2026 Kaiky Yoshio Ono Marins.
