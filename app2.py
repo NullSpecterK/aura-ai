@@ -6,7 +6,7 @@
 # ==========================================================
 
 import os
-import sqlite3
+
 from datetime import datetime
 
 import streamlit as st
@@ -141,141 +141,12 @@ html, body, [class*="css"] {
 """, unsafe_allow_html=True)
 
 # ==========================================================
-# DATABASE
-# ==========================================================
-
-DB_NAME = "aura.db"
-
-
-def init_database():
-
-    conn = sqlite3.connect(DB_NAME)
-
-    cursor = conn.cursor()
-
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS messages (
-
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-        created_at TEXT,
-
-        role TEXT,
-
-        content TEXT
-
-    )
-    """)
-
-    conn.commit()
-    conn.close()
-
-
-def save_message(role, content):
-
-    conn = sqlite3.connect(DB_NAME)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        INSERT INTO messages
-        (
-            created_at,
-            role,
-            content
-        )
-        VALUES
-        (
-            ?,
-            ?,
-            ?
-        )
-        """,
-        (
-            datetime.now().isoformat(),
-            role,
-            content
-        )
-    )
-
-    conn.commit()
-    conn.close()
-
-
-def load_messages():
-
-    conn = sqlite3.connect(DB_NAME)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        SELECT role, content
-        FROM messages
-        ORDER BY id ASC
-        """
-    )
-
-    rows = cursor.fetchall()
-
-    conn.close()
-
-    return rows
-
-
-def clear_messages():
-
-    conn = sqlite3.connect(DB_NAME)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        "DELETE FROM messages"
-    )
-
-    conn.commit()
-    conn.close()
-
-
-init_database()
-
-# ==========================================================
 # SESSION
 # ==========================================================
 
-if "messages" not in st.session_state:
-
-    st.session_state.messages = []
-
-    rows = load_messages()
-
-    if rows:
-
-        for role, content in rows:
-
-            st.session_state.messages.append(
-                {
-                    "role": role,
-                    "content": content
-                }
-            )
-
-    else:
-
-        st.session_state.messages = [
-            {
-                "role": "assistant",
-                "content":
-                """
-Olá.
-
-Sou Aura AI Premium.
-
-Pronto para ajudar.
-                """
-            }
-        ]
+# Histórico temporário por sessão.
+from conversation import initialize, clear
+initialize(st.session_state)
 
 # ==========================================================
 # API KEY
@@ -354,9 +225,8 @@ with st.sidebar:
         use_container_width=True
     ):
 
-        clear_messages()
 
-        st.session_state.messages = []
+        clear(st.session_state)
 
         st.rerun()
 
@@ -394,7 +264,7 @@ else:
 # ==========================================================
 
 @st.cache_resource
-def get_llm():
+def get_llm(modelo, temperature, max_tokens):
 
     return ChatNVIDIA(
 
@@ -411,7 +281,7 @@ def get_llm():
     )
 
 
-llm = get_llm()
+llm = get_llm(modelo, temperature, max_tokens)
 
 # ==========================================================
 # HEADER
@@ -502,10 +372,6 @@ if prompt:
         }
     )
 
-    save_message(
-        "user",
-        prompt
-    )
 
     with st.chat_message(
         "user",
@@ -616,15 +482,11 @@ Explique quando necessário.
                 }
             )
 
-            save_message(
-                "assistant",
-                answer
-            )
 
         except Exception as e:
 
             st.error(
-                str(e)
+                "Serviço temporariamente indisponível. Tente novamente."
             )
 
 # ==========================================================
