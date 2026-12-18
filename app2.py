@@ -359,6 +359,7 @@ for msg in st.session_state.messages:
 # INPUT
 # ==========================================================
 
+st.caption("A NVIDIA processa sua pergunta e até 20 mensagens da sessão. Limpar remove o histórico local.")
 prompt = st.chat_input(
     "Digite sua mensagem..."
 )

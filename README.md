@@ -31,3 +31,5 @@ Aplicação de chat construída com Streamlit. O projeto reúne uma interface co
 4. Execute `streamlit run app2.py`.
 
 O histórico dura apenas durante a sessão. Versões anteriores podem conter um banco local. Não o distribua.
+
+Ambiente de referência Windows com Python 3.12. Instale com python -m pip install --require-hashes -r requirements.txt. A lista direta fica em requirements.in. Antes de publicar em outra plataforma, gere e confira o arquivo de versões nesse destino.
